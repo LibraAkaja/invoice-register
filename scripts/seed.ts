@@ -64,7 +64,7 @@ const run = db.transaction(() => {
     const insCust = db.prepare("INSERT INTO customers (name, email) VALUES (?, ?)");
     const custIds = customers.map((x) => Number(insCust.run(x.name, x.email).lastInsertRowid));
 
-    const insInv = db.prepare("INSERT INTO invoices (invoice_id, customer_id, issue_date, due_date, amount_cents, description, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    const insInv = db.prepare("INSERT INTO invoices (invoice_number, customer_id, issue_date, due_date, amount_cents, description, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)");
     const insPay = db.prepare("INSERT INTO payments (invoice_id, amount_cents, paid_date, note, created_by) VALUES (?, ?, ?, ?, ?)");
 
     for(const inv of invoices) {

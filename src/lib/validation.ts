@@ -46,7 +46,7 @@ function dateField(label: string) {
 export function makeInvoiceSchema(todayStr: string = today()) {
   return z  
       .object({
-        invoiceId: z
+        invoiceNumber: z
             .string({error: "Invoice number is required"})
             .trim()
             .min(1, "Invoice number is required")

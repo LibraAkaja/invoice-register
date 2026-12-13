@@ -4,7 +4,7 @@ import { computeStatus, type InvoiceStatus } from "./balances";
 
 export type InvoiceRow = {
   id: number;
-  invoiceId: string;
+  invoiceNumber: string;
   customerId: number;
   customerName: string;
   issueDate: string;
@@ -17,7 +17,7 @@ export type InvoiceRow = {
 };
 
 const INVOICE_SQL = `
-SELECT i.id, i.invoice_id, i.customer_id, c.name AS customer_name,
+SELECT i.id, i.invoice_number, i.customer_id, c.name AS customer_name,
        i.issue_date, i.due_date, i.description, i.amount_cents,
        COALESCE(p.paid, 0) AS paid_cents
 FROM invoices i
@@ -29,7 +29,7 @@ LEFT JOIN (
 
 type RawRow = {
   id: number;
-  invoice_id: string;
+  invoice_number: string;
   customer_id: number;
   customer_name: string;
   issue_date: string;
@@ -42,7 +42,7 @@ type RawRow = {
 function toRow(r: RawRow, todayStr: string): InvoiceRow {
   return {
     id: r.id,
-    invoiceId: r.invoice_id,
+    invoiceNumber: r.invoice_number,
     customerId: r.customer_id,
     customerName: r.customer_name,
     issueDate: r.issue_date,
@@ -70,7 +70,7 @@ export function listInvoices(opts: { status?: InvoiceStatus; q?: string } = {}):
   if (opts.q) {
     const q = opts.q.toLowerCase();
     rows = rows.filter(
-      (r) => r.invoiceId.toLowerCase().includes(q) || r.customerName.toLowerCase().includes(q)
+      (r) => r.invoiceNumber.toLowerCase().includes(q) || r.customerName.toLowerCase().includes(q)
     );
   }
   return rows;
@@ -95,7 +95,7 @@ export function customerExists(id: number): boolean {
 }
 
 export function createInvoice(input: {
-  invoiceId: string;
+  invoiceNumber: string;
   customerId: number;
   issueDate: string;
   dueDate: string;
@@ -106,11 +106,11 @@ export function createInvoice(input: {
   const r = db
     .prepare(
       `INSERT INTO invoices
-       (invoice_id, customer_id, issue_date, due_date, amount_cents, description, created_by)
+       (invoice_number, customer_id, issue_date, due_date, amount_cents, description, created_by)
        VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
-      input.invoiceId,
+      input.invoiceNumber,
       input.customerId,
       input.issueDate,
       input.dueDate,
@@ -128,10 +128,10 @@ export function getInvoiceById(id: number): InvoiceRow | undefined {
 
 // Suggests INV-xxxx one higher than the largest existing number.
 export function nextInvoiceNumber(): string {
-  const rows = db.prepare("SELECT invoice_id FROM invoices").all() as { invoice_id: string }[];
+  const rows = db.prepare("SELECT invoice_number FROM invoices").all() as { invoice_number: string }[];
   let max = 1000;
   for (const r of rows) {
-    const m = /^INV-(\d+)$/.exec(r.invoice_id);
+    const m = /^INV-(\d+)$/.exec(r.invoice_number);
     if (m) max = Math.max(max, Number(m[1]));
   }
   return `INV-${String(max + 1).padStart(4, "0")}`;

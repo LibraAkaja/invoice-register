@@ -11,12 +11,13 @@ import EmptyState from "@/components/EmptyState";
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; created?: string }>;
 }) {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const { status } = await searchParams;
+  const { status, created } = await searchParams;
+  const createdNumber = created && /^INV-\d{4,6}$/.test(created) ? created : null;
   const active = STATUSES.includes(status as InvoiceStatus) ? (status as InvoiceStatus) : undefined;
 
   const summary = getSummary();
@@ -35,6 +36,15 @@ export default async function Home({
       <Header session={session} />
       <main className="mx-auto max-w-6xl space-y-5 p-4">
         <div className="flex items-center justify-between">
+          {createdNumber && (
+            <div
+              role="status"
+              className="flex items-center justify-between rounded border border-green-200 bg-green-50 p-3 text-sm text-green-800"
+            >
+              <span>Invoice {createdNumber} was created.</span>
+              <Link href="/" className="underline">Dismiss</Link>
+            </div>
+          )}
           <h1 className="text-2xl font-semibold">Invoices</h1>
           {isAdmin && (
             <Link href="/invoices/new" className="rounded bg-slate-900 px-4 py-2 text-white">

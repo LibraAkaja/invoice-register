@@ -24,7 +24,7 @@ export default function InvoiceTable({ invoices }: { invoices: InvoiceRow[] }) {
             <tr key={inv.id} className="border-t hover:bg-slate-50">
               <td className="p-3 font-medium">
                 <Link href={`/invoices/${inv.id}`} className="text-blue-700 hover:underline">
-                  {inv.invoiceId}
+                  {inv.invoiceNumber}
                 </Link>
               </td>
               <td className="p-3">{inv.customerName}</td>

@@ -38,7 +38,7 @@ async function main() {
   const viewer = await login("viewer@example.com");
 
   const good = {
-    invoiceId: "INV-9001",
+    invoiceNumber: "INV-9001",
     customerId: 1,
     issueDate: today(),
     dueDate: addDays(today(), 30),
@@ -77,8 +77,8 @@ async function main() {
   report("duplicate number", r.status, 409, r.json);
 
   const list = await fetch(`${BASE}/api/invoices`, { headers: { Cookie: admin } });
-  const data = (await list.json()) as { invoices: { invoiceId: string }[] };
-  const found = data.invoices.some((i) => i.invoiceId === "INV-9001");
+  const data = (await list.json()) as { invoices: { invoiceNumber: string }[] };
+  const found = data.invoices.some((i) => i.invoiceNumber === "INV-9001");
   if (!found) failures++;
   console.log(`${found ? "PASS" : "FAIL"}  new invoice appears in the list (${data.invoices.length} total)`);
 
