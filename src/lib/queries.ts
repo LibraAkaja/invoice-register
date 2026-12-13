@@ -89,3 +89,67 @@ export function getSummary() {
     overdueCents: overdue.reduce((a, r) => a + r.outstandingCents, 0),
   };
 }
+
+export function customerExists(id: number): boolean {
+  return Boolean(db.prepare("SELECT 1 FROM customers WHERE id = ?").get(id));
+}
+
+export function createInvoice(input: {
+  invoiceId: string;
+  customerId: number;
+  issueDate: string;
+  dueDate: string;
+  amountCents: number;
+  description: string | null;
+  createdBy: number;
+}): number {
+  const r = db
+    .prepare(
+      `INSERT INTO invoices
+       (invoice_id, customer_id, issue_date, due_date, amount_cents, description, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      input.invoiceId,
+      input.customerId,
+      input.issueDate,
+      input.dueDate,
+      input.amountCents,
+      input.description,
+      input.createdBy
+    );
+  return Number(r.lastInsertRowid);
+}
+
+export function getInvoiceById(id: number): InvoiceRow | undefined {
+  const raw = db.prepare(INVOICE_SQL + " WHERE i.id = ?").get(id) as RawRow | undefined;
+  return raw ? toRow(raw, today()) : undefined;
+}
+
+// Suggests INV-xxxx one higher than the largest existing number.
+export function nextInvoiceNumber(): string {
+  const rows = db.prepare("SELECT invoice_id FROM invoices").all() as { invoice_id: string }[];
+  let max = 1000;
+  for (const r of rows) {
+    const m = /^INV-(\d+)$/.exec(r.invoice_id);
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return `INV-${String(max + 1).padStart(4, "0")}`;
+}
+
+export function listCustomers() {
+  const customers = db.prepare("SELECT id, name, email FROM customers ORDER BY name").all() as {
+    id: number;
+    name: string;
+    email: string;
+  }[];
+  const invoices = listInvoices();
+  return customers.map((c) => {
+    const mine = invoices.filter((i) => i.customerId === c.id);
+    return {
+      ...c,
+      invoiceCount: mine.length,
+      outstandingCents: mine.reduce((a, i) => a + i.outstandingCents, 0),
+    };
+  });
+}
