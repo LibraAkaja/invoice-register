@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { today } from "./dates";
 import { computeStatus, type InvoiceStatus } from "./balances";
+import { fieldErrors, makePaymentSchema } from "./validation";
 
 export type InvoiceRow = {
   id: number;
@@ -60,12 +61,15 @@ function toRow(r: RawRow, todayStr: string): InvoiceRow {
   };
 }
 
-export function listInvoices(opts: { status?: InvoiceStatus; q?: string } = {}): InvoiceRow[] {
+export function listInvoices(
+  opts: { status?: InvoiceStatus; q?: string; customerId?: number } = {}
+): InvoiceRow[] {
   const todayStr = today();
   const raw = db
     .prepare(INVOICE_SQL + " ORDER BY i.issue_date DESC, i.id DESC")
     .all() as RawRow[];
   let rows = raw.map((r) => toRow(r, todayStr));
+  if (opts.customerId !== undefined) rows = rows.filter((r) => r.customerId === opts.customerId);
   if (opts.status) rows = rows.filter((r) => r.status === opts.status);
   if (opts.q) {
     const q = opts.q.toLowerCase();
@@ -76,8 +80,8 @@ export function listInvoices(opts: { status?: InvoiceStatus; q?: string } = {}):
   return rows;
 }
 
-export function getSummary() {
-  const all = listInvoices();
+export function getSummary(customerId?: number) {
+  const all = listInvoices({ customerId });
   const sum = (f: (r: InvoiceRow) => number) => all.reduce((a, r) => a + f(r), 0);
   const overdue = all.filter((r) => r.status === "overdue");
   return {
@@ -149,7 +153,82 @@ export function listCustomers() {
     return {
       ...c,
       invoiceCount: mine.length,
+      invoicedCents: mine.reduce((a, i) => a + i.amountCents, 0),
+      paidCents: mine.reduce((a, i) => a + i.paidCents, 0),
       outstandingCents: mine.reduce((a, i) => a + i.outstandingCents, 0),
     };
   });
+}
+
+export type PaymentRow = {
+  id: number;
+  amountCents: number;
+  paidDate: string;
+  note: string | null;
+  recordedBy: string | null;
+};
+
+export function listPayments(invoiceId: number): PaymentRow[] {
+  const rows = db
+    .prepare(
+      `SELECT p.id, p.amount_cents, p.paid_date, p.note, u.name AS recorded_by
+       FROM payments p
+       LEFT JOIN users u ON u.id = p.created_by
+       WHERE p.invoice_id = ?
+       ORDER BY p.paid_date DESC, p.id DESC`
+    )
+    .all(invoiceId) as {
+    id: number;
+    amount_cents: number;
+    paid_date: string;
+    note: string | null;
+    recorded_by: string | null;
+  }[];
+  return rows.map((r) => ({
+    id: r.id,
+    amountCents: r.amount_cents,
+    paidDate: r.paid_date,
+    note: r.note,
+    recordedBy: r.recorded_by,
+  }));
+}
+
+export type RecordPaymentResult =
+  | { status: "not_found" }
+  | { status: "invalid"; fields: Record<string, string> }
+  | { status: "ok"; paymentId: number };
+
+// Everything happens inside ONE transaction: read the balance, validate against it, insert.
+// "immediate" takes the write lock up front, so nothing can change the balance in between.
+export function recordPayment(invoiceId: number, body: unknown, userId: number): RecordPaymentResult {
+  const tx = db.transaction((): RecordPaymentResult => {
+    const inv = db
+      .prepare("SELECT id, amount_cents, issue_date FROM invoices WHERE id = ?")
+      .get(invoiceId) as { id: number; amount_cents: number; issue_date: string } | undefined;
+    if (!inv) return { status: "not_found" };
+
+    const paid = (
+      db.prepare("SELECT COALESCE(SUM(amount_cents), 0) AS s FROM payments WHERE invoice_id = ?").get(invoiceId) as {
+        s: number;
+      }
+    ).s;
+
+    const parsed = makePaymentSchema({
+      outstandingCents: inv.amount_cents - paid,
+      issueDate: inv.issue_date,
+    }).safeParse(body);
+    if (!parsed.success) return { status: "invalid", fields: fieldErrors(parsed.error) };
+
+    const r = db
+      .prepare(
+        "INSERT INTO payments (invoice_id, amount_cents, paid_date, note, created_by) VALUES (?, ?, ?, ?, ?)"
+      )
+      .run(invoiceId, parsed.data.amountCents, parsed.data.paidDate, parsed.data.note?.trim() || null, userId);
+    return { status: "ok", paymentId: Number(r.lastInsertRowid) };
+  });
+  return tx.immediate();
+}
+export function getCustomerName(id: number): string | undefined {
+  const row = db.prepare("SELECT name FROM customers WHERE id = ?").get(id) as { name: string } | undefined;
+  return row?.name;
 }
