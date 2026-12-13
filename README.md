@@ -4,7 +4,7 @@ A standalone prototype for a **fictional** client, Lumen Textiles Pvt Ltd. It re
 
 All names, emails and amounts are invented. There is no real company integration, no real credentials and no personal data.
 
-**Live demo:** https://invoice-register.onrender.com (free hosting: the first load takes about a minute and the data resets when the server restarts. Sign in with the demo accounts below.)
+**Live demo:** https://invoice-register.onrender.com (free hosting: the first load takes about a minute and the data resets when the server restarts. Sign in with the demo accounts.)
 
 ## Screenshots
 
