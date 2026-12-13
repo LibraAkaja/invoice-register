@@ -61,12 +61,15 @@ function toRow(r: RawRow, todayStr: string): InvoiceRow {
   };
 }
 
-export function listInvoices(opts: { status?: InvoiceStatus; q?: string } = {}): InvoiceRow[] {
+export function listInvoices(
+  opts: { status?: InvoiceStatus; q?: string; customerId?: number } = {}
+): InvoiceRow[] {
   const todayStr = today();
   const raw = db
     .prepare(INVOICE_SQL + " ORDER BY i.issue_date DESC, i.id DESC")
     .all() as RawRow[];
   let rows = raw.map((r) => toRow(r, todayStr));
+  if (opts.customerId !== undefined) rows = rows.filter((r) => r.customerId === opts.customerId);
   if (opts.status) rows = rows.filter((r) => r.status === opts.status);
   if (opts.q) {
     const q = opts.q.toLowerCase();
@@ -77,8 +80,8 @@ export function listInvoices(opts: { status?: InvoiceStatus; q?: string } = {}):
   return rows;
 }
 
-export function getSummary() {
-  const all = listInvoices();
+export function getSummary(customerId?: number) {
+  const all = listInvoices({ customerId });
   const sum = (f: (r: InvoiceRow) => number) => all.reduce((a, r) => a + f(r), 0);
   const overdue = all.filter((r) => r.status === "overdue");
   return {
@@ -150,6 +153,8 @@ export function listCustomers() {
     return {
       ...c,
       invoiceCount: mine.length,
+      invoicedCents: mine.reduce((a, i) => a + i.amountCents, 0),
+      paidCents: mine.reduce((a, i) => a + i.paidCents, 0),
       outstandingCents: mine.reduce((a, i) => a + i.outstandingCents, 0),
     };
   });
@@ -222,4 +227,8 @@ export function recordPayment(invoiceId: number, body: unknown, userId: number):
     return { status: "ok", paymentId: Number(r.lastInsertRowid) };
   });
   return tx.immediate();
+}
+export function getCustomerName(id: number): string | undefined {
+  const row = db.prepare("SELECT name FROM customers WHERE id = ?").get(id) as { name: string } | undefined;
+  return row?.name;
 }

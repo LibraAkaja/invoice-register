@@ -67,8 +67,8 @@ export default function LoginPage() {
 
                 <div className="text-xs text-slate-500 border-t pt-3">
                     Demo accounts (password <code>Demo@12345</code>):<br />
-                    admin@lumen.example.test<br />
-                    viewer@lumen.example.test
+                    admin@example.com<br />
+                    viewer@example.com
                 </div>
             </div>
         </main>    

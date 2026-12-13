@@ -15,16 +15,21 @@ export async function GET(req: Request) {
 
   const url = new URL(req.url);
   const status = url.searchParams.get("status");
+  const customer = url.searchParams.get("customer");
   const q = url.searchParams.get("q")?.trim() || undefined;
 
-  if (status && !STATUSES.includes(status as InvoiceStatus)) {
-    return NextResponse.json(
-      { error: "Validation failed", fields: { status: "Unknown status" } },
-      { status: 400 }
-    );
+  const fields: Record<string, string> = {};
+  if (status && !STATUSES.includes(status as InvoiceStatus)) fields.status = "Unknown status";
+  if (customer && !/^\d+$/.test(customer)) fields.customer = "Customer must be a number";
+  if (Object.keys(fields).length > 0) {
+    return NextResponse.json({ error: "Validation failed", fields }, { status: 400 });
   }
 
-  const invoices = listInvoices({ status: (status as InvoiceStatus) || undefined, q });
+  const invoices = listInvoices({
+    status: (status as InvoiceStatus) || undefined,
+    customerId: customer ? Number(customer) : undefined,
+    q,
+  });
   return NextResponse.json({ invoices });
 }
 

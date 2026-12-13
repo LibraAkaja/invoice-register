@@ -12,7 +12,8 @@
     "db:empty": "tsx scripts/empty.ts",
     "test": "vitest run",
     "api:check": "tsx scripts/api-check.ts",
-    "api:payments": "tsx scripts/payment-check.ts"
+    "api:payments": "tsx scripts/payment-check.ts",
+    "api:roles": "tsx scripts/roles-check.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
