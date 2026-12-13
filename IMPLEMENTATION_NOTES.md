@@ -2,9 +2,9 @@
 
 ## 1. Problem and scope
 
-The project asks for a standalone prototype for a fictional client that records invoices and shows outstanding balances, with a usable screen, a core business operation, persistent synthetic records, input validation on both sides and restricted access where roles exist.
+The project deals with a standalone prototype for a fictional client that records invoices and shows outstanding balances, with a usable screen, a core business operation, persistent synthetic records, input validation on both sides and restricted access where roles exist.
 
-The "show outstanding balances" was treated as requiring payments, because a balance only means something once money can be received. The scope is therefore two operations: **record an invoice** and **record a payment**. Everything else, such as editing, deleting, exports and user management, is out of scope on purpose, so the narrow workflow could be finished and tested properly.
+The "outstanding balances" was treated as requiring payments, because a balance only means something once money can be received. The scope is therefore two operations: **record an invoice** and **record a payment**. Everything else, such as editing, deleting, exports and user management, is out of scope on purpose, so the narrow workflow could be finished and tested properly.
 
 ## 2. Approach and tools
 
