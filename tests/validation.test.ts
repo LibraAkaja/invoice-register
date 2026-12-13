@@ -7,7 +7,7 @@ const TODAY = "2026-12-12";
 const invoiceSchema = makeInvoiceSchema(TODAY);
 
 const validInvoice = { 
-    invoiceId: "INV-2001",
+    invoiceNumber: "INV-2001",
     customerId: "1",
     issueDate: "2026-12-10",
     dueDate: "2027-01-09",
@@ -54,11 +54,11 @@ describe("invoice schema: happy path", () => {
 
 describe("invoice schema: invoice number", () => {
     it("requires it", () => {
-        expect(invoiceErrors({invoiceId: ""})?.invoiceId).toBe("Invoice number is required");
+        expect(invoiceErrors({invoiceNumber: ""})?.invoiceNumber).toBe("Invoice number is required");
     });
 
     it.each(["INV-12", "inv-2001", "INV-1234567", "2001", "INV 2001"])("rejects %s", (n) => {
-        expect(invoiceErrors({ invoiceId: n})?.invoiceId).toBeDefined();
+        expect(invoiceErrors({ invoiceNumber: n})?.invoiceNumber).toBeDefined();
     });
 });
 
@@ -110,9 +110,9 @@ describe("invoice schema: description and shape", () => {
     });
 
     it("rejects a body that is not an object", () => {
-        const errs = invoiceErrors({ invoiceId: "", amount: "-1", issueDate: "" });
+        const errs = invoiceErrors({ invoiceNumber: "", amount: "-1", issueDate: "" });
         expect(Object.keys(errs ?? {})).toEqual(
-            expect.arrayContaining(["invoiceId", "amount", "issueDate"])
+            expect.arrayContaining(["invoiceNumber", "amount", "issueDate"])
         );
     });
 });

@@ -24,7 +24,7 @@ created_at TEXT NOT NULL DEFAULT (datetime('now'))
 
 CREATE TABLE IF NOT EXISTS invoices (
 id INTEGER PRIMARY KEY AUTOINCREMENT,
-invoice_id INTEGER NOT NULL UNIQUE,
+invoice_number TEXT NOT NULL UNIQUE,
 customer_id INTEGER NOT NULL REFERENCES customers(id),
 issue_date TEXT NOT NULL,
 due_date TEXT NOT NULL,

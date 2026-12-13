@@ -62,7 +62,7 @@ export async function POST(req: Request) {
   // 5. Insert. The UNIQUE constraint is the real duplicate guard, so a race cannot slip through.
   try {
     const id = createInvoice({
-      invoiceId: d.invoiceId,
+      invoiceNumber: d.invoiceNumber,
       customerId: d.customerId,
       issueDate: d.issueDate,
       dueDate: d.dueDate,
@@ -74,7 +74,7 @@ export async function POST(req: Request) {
   } catch (e) {
     if ((e as { code?: string }).code === "SQLITE_CONSTRAINT_UNIQUE") {
       return NextResponse.json(
-        { error: "Duplicate invoice number", fields: { invoiceId: "This invoice number already exists" } },
+        { error: "Duplicate invoice number", fields: { invoiceNumber: "This invoice number already exists" } },
         { status: 409 }
       );
     }
