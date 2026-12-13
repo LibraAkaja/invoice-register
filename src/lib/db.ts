@@ -2,8 +2,8 @@ import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 
-const dbDir = path.join(process.cwd(), "data");
-export const DB_PATH = path.join(dbDir, "invoices.db");
+export const DB_PATH = process.env.DB_PATH ?? path.join(process.cwd(), "data", "invoices.db");
+const dbDir = path.dirname(DB_PATH);
 
 const SCHEMA = `
 
