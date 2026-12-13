@@ -70,6 +70,9 @@ export default function LoginPage() {
                     admin@example.com<br />
                     viewer@example.com
                 </div>
+
+                <br />
+                <em>Public demo with fictional data. It resets whenever the server restarts.</em>
             </div>
         </main>    
     );
