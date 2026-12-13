@@ -2,7 +2,7 @@
 
 A standalone prototype for a **fictional** client, Lumen Textiles Pvt Ltd. It records invoices and payments and shows the outstanding balance per invoice, per customer and overall.
 
-Built for assessment FS-020 (Fullstack Development). All names, emails and amounts are invented. There is no real company integration, no real credentials and no personal data.
+All names, emails and amounts are invented. There is no real company integration, no real credentials and no personal data.
 
 ## Screenshots
 
