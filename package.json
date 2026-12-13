@@ -13,7 +13,8 @@
     "test": "vitest run",
     "api:check": "tsx scripts/api-check.ts",
     "api:payments": "tsx scripts/payment-check.ts",
-    "api:roles": "tsx scripts/roles-check.ts"
+    "api:roles": "tsx scripts/roles-check.ts",
+    "verify:api": "npm run api:check && npm run api:payments && npm run api:roles"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
